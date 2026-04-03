@@ -1,7 +1,7 @@
 services:
   wiremock:
     image: wiremock/wiremock:latest
-    platform: linux/amd64   # Mac M1/M2/M3
+    platform: linux/amd64
     ports:
       - "8080:8080"
     volumes:
@@ -12,5 +12,15 @@ services:
       - "--global-response-templating"
       - "--disable-gzip"
       - "--verbose"
-      - "--record-mappings"
 
+  watcher:
+    build: ./watcher
+    volumes:
+      - ./mappings:/watch/mappings:ro
+    environment:
+      - WIREMOCK_HOST=wiremock
+      - WIREMOCK_PORT=8080
+      - WATCH_DIR=/watch/mappings
+      - DEBOUNCE_MS=2000
+    depends_on:
+      - wiremock

@@ -1,0 +1,9 @@
+{
+  "name": "wiremock-watcher",
+  "version": "1.0.0",
+  "description": "File watcher that auto-reloads WireMock when mapping files change",
+  "main": "watcher.js",
+  "dependencies": {
+    "chokidar": "^3.6.0"
+  }
+}

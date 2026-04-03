@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wiremock
+  namespace: wiremock
+  labels:
+    app: wiremock
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wiremock
+  template:
+    metadata:
+      labels:
+        app: wiremock
+    spec:
+      containers:
+        - name: wiremock
+          image: wiremock/wiremock:latest
+          ports:
+            - containerPort: 8080
+          args:
+            - "--global-response-templating"
+            - "--disable-gzip"
+            - "--verbose"
+          volumeMounts:
+            - name: wiremock-data
+              mountPath: /home/wiremock/mappings
+              subPath: mappings
+            - name: wiremock-data
+              mountPath: /home/wiremock/__files
+              subPath: __files
+          readinessProbe:
+            httpGet:
+              path: /__admin/
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /__admin/
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 30
+
+        - name: watcher
+          image: wiremock-watcher:latest
+          env:
+            - name: WIREMOCK_HOST
+              value: "localhost"
+            - name: WIREMOCK_PORT
+              value: "8080"
+            - name: WATCH_DIR
+              value: "/watch/mappings"
+            - name: DEBOUNCE_MS
+              value: "2000"
+          volumeMounts:
+            - name: wiremock-data
+              mountPath: /watch/mappings
+              subPath: mappings
+              readOnly: true
+
+      volumes:
+        - name: wiremock-data
+          persistentVolumeClaim:
+            claimName: wiremock-data
