@@ -1,0 +1,16 @@
+services:
+  wiremock:
+    image: wiremock/wiremock:latest
+    platform: linux/amd64   # Mac M1/M2/M3
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./mappings:/home/wiremock/mappings
+      - ./__files:/home/wiremock/__files
+      - ./extensions:/var/wiremock/extensions
+    command:
+      - "--global-response-templating"
+      - "--disable-gzip"
+      - "--verbose"
+      - "--record-mappings"
+
